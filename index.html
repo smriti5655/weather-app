@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Weather App</title>
+  <style>
+    /* General Page Styling */
+    body {
+      font-family: "Poppins", sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(135deg, #9de2d5 0%, #1f338b 100%);
+      color: #fff;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    body.dark {
+      background: linear-gradient(135deg, #1f1c2c 0%, #928dab 100%);
+      color: #f1f1f1;
+    }
+
+    .container {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 20px;
+      padding: 40px 30px;
+      text-align: center;
+      width: 370px;
+      backdrop-filter: blur(15px);
+      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
+      animation: fadeIn 1s ease-in-out;
+      transition: background 0.5s, color 0.5s;
+    }
+
+    body.dark .container {
+      background: rgba(0, 0, 0, 0.4);
+    }
+
+    h1 {
+      margin-bottom: 25px;
+      font-size: 28px;
+      font-weight: 600;
+      letter-spacing: 1px;
+    }
+
+    /* Input + Button Styling */
+    .input-group {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 12px 15px;
+      border: none;
+      border-radius: 12px;
+      outline: none;
+      font-size: 16px;
+      margin-right: 10px;
+    }
+
+    button {
+      padding: 12px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff758c, #ff7eb3);
+      color: white;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 5px 15px rgba(255, 118, 150, 0.4);
+    }
+
+    /* Dark mode button */
+    .dark-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      border-radius: 50%;
+      width: 45px;
+      height: 45px;
+      cursor: pointer;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.3s;
+    }
+
+    .dark-toggle:hover {
+      background: rgba(255, 255, 255, 0.4);
+    }
+
+    /* Result Section */
+    .result {
+      margin-top: 20px;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    .temp {
+      font-size: 50px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .condition {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+
+    img {
+      width: 80px;
+      margin-top: 10px;
+    }
+
+    /* Weather details box */
+    .details {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+      text-align: left;
+      font-size: 15px;
+    }
+
+    .details div {
+      background: rgba(255, 255, 255, 0.15);
+      padding: 12px;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+      animation: fadeIn 1.2s ease-in-out;
+    }
+
+    body.dark .details div {
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .details span {
+      font-weight: bold;
+      font-size: 16px;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    /* Fade-in animation */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <button class="dark-toggle" onclick="toggleDarkMode()">🌙</button>
+  <div class="container">
+    <h1>🌤 Weather App</h1>
+    <div class="input-group">
+      <input type="text" id="locationInput" placeholder="Enter city name">
+      <button onclick="getWeather()">Search</button>
+    </div>
+    <div class="result" id="result"></div>
+  </div>
+
+  <script>
+    async function getWeather() {
+      const location = document.getElementById("locationInput").value;
+      const resultDiv = document.getElementById("result");
+
+      if (!location) {
+        resultDiv.innerHTML = "<p>⚠️ Please enter a location.</p>";
+        return;
+      }
+
+      const apiKey = "2938436e99f74c4a97825053251709"; // your API key
+      const url = `http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${location}&aqi=yes`;
+
+      try {
+        const response = await fetch(url);
+        if (!response.ok) throw new Error("City not found");
+        const data = await response.json();
+
+        const tempC = data.current.temp_c;
+        const feelsLike = data.current.feelslike_c;
+        const condition = data.current.condition.text;
+        const icon = data.current.condition.icon;
+        const humidity = data.current.humidity;
+        const wind = data.current.wind_kph;
+
+        resultDiv.innerHTML = `
+          <div class="temp">${tempC}°C</div>
+          <div class="condition">${condition}</div>
+          <img src="https:${icon}" alt="Weather Icon">
+          <div class="details">
+            <div><span>Feels Like</span>${feelsLike}°C</div>
+            <div><span>Humidity</span>${humidity}%</div>
+            <div><span>Wind Speed</span>${wind} km/h</div>
+            <div><span>Location</span>${data.location.name}, ${data.location.country}</div>
+          </div>
+        `;
+      } catch (error) {
+        resultDiv.innerHTML = "<p>❌ Location not found. Try again.</p>";
+      }
+    }
+
+    function toggleDarkMode() {
+      const body = document.body;
+      const toggleBtn = document.querySelector(".dark-toggle");
+      body.classList.toggle("dark");
+      toggleBtn.textContent = body.classList.contains("dark") ? "☀️" : "🌙";
+    }
+  </script>
+</body>
+</html>
